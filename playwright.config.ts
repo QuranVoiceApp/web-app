@@ -18,8 +18,7 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // Always capture video to guarantee acceptance clip presence
-    video: 'on',
+    video: 'retain-on-failure',
     recordHar: { mode: 'minimal', path: 'playwright-report/har.har' },
   },
   projects: [
