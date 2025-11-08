@@ -56,9 +56,7 @@ class ProtocolV2 {
 
     // Statistics
     this.stats = {
-      framesS
-
-ent: 0,
+      framesSent: 0,
       framesAcked: 0,
       commitsProposed: 0,
       commitsAccepted: 0,
