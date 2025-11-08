@@ -1,4 +1,5 @@
-const CACHE_NAME = 'qvt-static-v4';
+// Updated: 2025-11-07 18:50 - Network-first for JS to fix cache issues
+const CACHE_NAME = 'qvt-static-v6-network-first-js';
 const ASSETS = [
   '/',
   '/index.html',
@@ -32,8 +33,9 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin requests; ignore WS and cross-origin
   if (url.origin !== self.location.origin || request.url.startsWith('ws')) return;
 
-  // Network-first for HTML; cache-first for other static assets
-  if (request.mode === 'navigate' || request.destination === 'document') {
+  // Network-first for HTML and JavaScript files; cache-first for other static assets
+  const isJS = url.pathname.endsWith('.js');
+  if (request.mode === 'navigate' || request.destination === 'document' || isJS) {
     event.respondWith(
       fetch(request).then((resp) => {
         const copy = resp.clone();

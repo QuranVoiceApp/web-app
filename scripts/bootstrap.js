@@ -17,7 +17,7 @@
     './scripts/dsp_fir.js',
     './scripts/watchdog.js',
     './scripts/env.js',
-    './scripts/voice.js',
+    './scripts/voice-v2-backend-controlled.js',
     './scripts/sw-register.js',
   ];
 

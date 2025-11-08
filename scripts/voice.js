@@ -330,6 +330,8 @@ let isConnected=false; let connectBtn=null; function setConnected(v){ isConnecte
   const MIN_COMMIT_BYTES = 5760; // 24kHz PCM16 → 48 bytes/ms
   let commitRequiredBytes = 0; // raised temporarily when server defers
   const IDLE_COMMIT_MS = 1200;
+  // Backend-controlled commit protocol: when true, only commit on backend signals
+  const USE_BACKEND_CONTROLLED_COMMITS = true;
   const scheduleIdleCommit = (reason = 'timer') => {
     if (state.idleCommitTimer) {
       clearTimeout(state.idleCommitTimer);
@@ -339,7 +341,7 @@ let isConnected=false; let connectBtn=null; function setConnected(v){ isConnecte
       state.idleCommitTimer = null;
       if (state.ws && state.ws.readyState === 1) {
         const need = Math.max(MIN_COMMIT_BYTES, commitRequiredBytes || 0);
-        if (!state.responseActive && bytesSinceCommit >= need && (metrics.sentAppends||0) > 0) {
+        if (!USE_BACKEND_CONTROLLED_COMMITS && !state.responseActive && bytesSinceCommit >= need && (metrics.sentAppends||0) > 0) {
           const hadBytes = bytesSinceCommit;
           if (sendAudioCommit('threshold')) log('commit(reason=threshold)', `have=${hadBytes} need=${need}`);
         }
@@ -365,12 +367,12 @@ let isConnected=false; let connectBtn=null; function setConnected(v){ isConnecte
           const framesOk = framesSinceCommit >= MIN_COMMIT_FRAMES;
           const need = Math.max(MIN_COMMIT_BYTES, commitRequiredBytes || 0);
           const bytesOk = bytesSinceCommit >= need;
-          if (ageOk && framesOk && bytesOk && (metrics.sentAppends||0) > 0) {
+          if (!USE_BACKEND_CONTROLLED_COMMITS && ageOk && framesOk && bytesOk && (metrics.sentAppends||0) > 0) {
             const hadBytes = bytesSinceCommit;
             if (sendAudioCommit('threshold')) log('commit(reason=threshold)', `have=${hadBytes} need=${need}`);
-          } else if (!framesOk) {
+          } else if (!USE_BACKEND_CONTROLLED_COMMITS && !framesOk) {
             try { log(`commit.skipped frames=${framesSinceCommit} ms=${msSinceLastCommit}`); } catch {}
-          } else if (!bytesOk) {
+          } else if (!USE_BACKEND_CONTROLLED_COMMITS && !bytesOk) {
             try { log(`commit.skipped bytes=${bytesSinceCommit}`); } catch {}
           }
         } catch {}
@@ -2250,10 +2252,10 @@ let isConnected=false; let connectBtn=null; function setConnected(v){ isConnecte
         try { if (state.stragglerTimer) clearTimeout(state.stragglerTimer); } catch {}
         state.stragglerTimer = setTimeout(() => {
           try {
-            if (framesSinceCommit >= MIN_COMMIT_FRAMES && bytesSinceCommit >= Math.max(MIN_COMMIT_BYTES, commitRequiredBytes || 0)) {
+            if (!USE_BACKEND_CONTROLLED_COMMITS && framesSinceCommit >= MIN_COMMIT_FRAMES && bytesSinceCommit >= Math.max(MIN_COMMIT_BYTES, commitRequiredBytes || 0)) {
               const hadBytes = bytesSinceCommit;
               if (sendAudioCommit('threshold')) log('commit(reason=threshold)', `have=${hadBytes} need=${Math.max(MIN_COMMIT_BYTES, commitRequiredBytes || 0)}`);
-            } else {
+            } else if (!USE_BACKEND_CONTROLLED_COMMITS) {
               try { log(`commit.suppressed reason=straggler have=${bytesSinceCommit} need=${MIN_COMMIT_BYTES}`); } catch {}
             }
           } catch {}
