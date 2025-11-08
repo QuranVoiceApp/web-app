@@ -16,7 +16,7 @@
  * Enable via: localStorage.setItem("useProtocolV2", "true")
  */
 
-export class ProtocolV2 {
+class ProtocolV2 {
   /**
    * Create Protocol v2 client adapter.
    *
@@ -311,4 +311,13 @@ ent: 0,
       return v.toString(16);
     });
   }
+}
+
+
+// Expose as both module export and global
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { ProtocolV2 };
+}
+if (typeof window !== "undefined") {
+  window.ProtocolV2 = ProtocolV2;
 }
